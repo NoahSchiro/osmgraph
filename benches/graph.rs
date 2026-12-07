@@ -49,6 +49,7 @@ pub fn large_map_parsing(c: &mut Criterion) {
     let json: OverpassResponse = OverpassResponse::load_blocking(large_graph_file_path)
         .unwrap_or_else(|_| {
             let response = QueryEngine::new()
+            .with_user_agent("osmgraph_bench".to_string())
             .query_blocking(r#"
                 [out:json][timeout:25];
                 area[name="Manhattan"][admin_level=7]->.searchArea;

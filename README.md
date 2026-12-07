@@ -38,7 +38,8 @@ use osmgraph::api::{OverpassResponse, QueryEngine};
 
 use serde_json::Value;
 
-let engine = QueryEngine::new();
+let engine = QueryEngine::new()
+    .with_user_agent("osmgraph_example".to_string());
 
 // Query to fetch all data related to "Selinsgrove" town in Pennsylvania
 let query = String::from(r#"

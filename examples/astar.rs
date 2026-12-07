@@ -113,6 +113,7 @@ fn query_and_save(filepath: &str) -> Result<OverpassResponse, Box<dyn Error>> {
     //Create a query string in the format of the Overpass Query Language
     //This is the more manual way (but with greater levels of control!
     let response = QueryEngine::new()
+        .with_user_agent("osmgraph_example".to_string())
         .query_blocking(r#"
             [out:json][timeout:25];
             area[name="Manhattan"][admin_level=7]->.searchArea;

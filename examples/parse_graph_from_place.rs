@@ -92,6 +92,7 @@ fn query_and_save(filepath: &str) -> Result<OverpassResponse, Box<dyn Error>> {
 
     //Get the Manhattan area
     let response = QueryEngine::new()
+        .with_user_agent("osmgraph_example".to_string())
         .query_place_blocking("Manhattan".to_string(), Some(7))
         .expect("Could not query OSM!");
 

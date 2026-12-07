@@ -29,7 +29,8 @@
 //! use osmgraph::api::{QueryEngine, OverpassResponse, Element};
 //!
 //! // Query to fetch all data related to "Selinsgrove" town in Pennsylvania
-//! let engine = QueryEngine::new();
+//! let engine = QueryEngine::new()
+//!     .with_user_agent("osmgraph_example".to_string());
 //!
 //! let response: String = match engine.query_blocking(r#"
 //!     [out:json][timeout:25];

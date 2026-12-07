@@ -10,6 +10,7 @@ pub struct QueryEngine {
     client: reqwest::Client,
     base_url: String,
     way_filters: Vec<String>,
+    user_agent: Option<String>,
 }
 
 impl QueryEngine {
@@ -17,6 +18,9 @@ impl QueryEngine {
     /// Creates a new instance of the query engine with the base url set to:
     ///
     /// <https://overpass-api.de/api/interpreter>
+    ///
+    /// No user agent is set by default. The Overpass API requires requests to identify
+    /// themselves with a user agent, so use [`Self::with_user_agent`] before querying.
     ///
     /// QueryEngine also has a default set of filters for ways. The filter is currently set to only
     /// fetch roads that can be driven on with a car. However, you might be interested in
@@ -40,7 +44,8 @@ impl QueryEngine {
                 String::from("unclassified"),
                 String::from("residential"),
                 String::from("service")
-            ].into_iter().collect()
+            ].into_iter().collect(),
+            user_agent: None,
         }
     }
 
@@ -80,6 +85,30 @@ impl QueryEngine {
     pub fn with_filters(&self, new_filters: Vec<String>) -> Self {
         Self {
             way_filters: new_filters,
+            ..self.clone()
+        }
+    }
+
+    /// Getter for the user agent that is sent with each request, if one has been set.
+    pub fn user_agent(&self) -> Option<&str> {
+        self.user_agent.as_deref()
+    }
+
+    /// Set the user agent that will be sent with each request. Meant to be used in a functional
+    /// style
+    ///
+    /// The Overpass API requires every request to identify itself with a user agent, so queries
+    /// will fail until this is set.
+    ///
+    /// ```rust
+    /// use osmgraph::api::QueryEngine;
+    ///
+    /// let engine = QueryEngine::new()
+    ///     .with_user_agent("myapp/0.1".to_string());
+    /// ```
+    pub fn with_user_agent(&self, user_agent: String) -> Self {
+        Self {
+            user_agent: Some(user_agent),
             ..self.clone()
         }
     }
@@ -185,11 +214,20 @@ impl QueryEngine {
 
     /// Requests data from the Overpass API given a particular query. The query must conform to the
     /// Overpass Query Language.
+    ///
+    /// Fails if no user agent has been set with [`Self::with_user_agent`]; the Overpass API
+    /// requires requests to identify themselves.
     pub async fn query(&self, query: String) -> Result<String, Error> {
+
+        let user_agent = self.user_agent.as_deref().ok_or_else(|| Error::new(
+            ErrorKind::InvalidInput,
+            "No user agent set. The Overpass API requires one; set it with `QueryEngine::with_user_agent`.",
+        ))?;
 
         let response = self.client
             .post(&self.base_url)
             .header("Content-Type", "application/x-www-form-urlencoded")
+            .header("User-Agent", user_agent)
             .body(format!("data={}", query))
             .send()
             .await
