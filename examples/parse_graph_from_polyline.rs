@@ -92,6 +92,7 @@ fn query_and_save(filepath: &str) -> Result<OverpassResponse, Box<dyn Error>> {
 
     //Get the  area around bermuda
     let response = QueryEngine::new()
+        .with_user_agent("osmgraph_example".to_string())
         .query_poly_blocking(vec![
             (32.407, -64.896),
             (32.407, -64.630),

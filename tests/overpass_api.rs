@@ -6,7 +6,8 @@ mod query {
     #[tokio::test]
     async fn query() {
 
-        let engine = QueryEngine::new();
+        let engine = QueryEngine::new()
+            .with_user_agent("osmgraph_integration_tests".to_string());
 
         match engine.query(r#"
             [out:json][timeout:25];
@@ -65,7 +66,8 @@ mod query {
     #[test]
     fn query_blocking() {
 
-        let engine = QueryEngine::new();
+        let engine = QueryEngine::new()
+            .with_user_agent("osmgraph_integration_tests".to_string());
 
         match engine.query_blocking(r#"
             [out:json][timeout:25];
